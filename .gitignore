@@ -1,0 +1,12 @@
+# local evidence / generated files (not part of the application repo)
+outputs/
+screenshots/
+reports/
+*.docx
+*.zip
+*.pem
+.env
+__pycache__/
+*.pyc
+venv/
+.local-secrets/

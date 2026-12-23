@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Records - Jenkins CI/CD</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto;
+               padding: 0 16px; background: #f4f6f9; color: #1f2937; }
+        .container { background: #fff; padding: 25px; border-radius: 10px;
+                     box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        h2 { margin-top: 0; }
+        .meta { font-size: 13px; color: #4b5563; margin-bottom: 18px; }
+        .meta code { background: #eef2ff; padding: 2px 6px; border-radius: 4px; }
+        form.add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; }
+        input { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        button { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer;
+                 background: #2563eb; color: #fff; }
+        button.del { background: #dc2626; padding: 6px 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        th { background: #f1f5f9; }
+        .error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Student Records System</h2>
+    <div class="meta">
+        Flask + MySQL in Docker &middot; Jenkins CI/CD on AWS EC2 &middot; DevOps Assignment 03 &middot; FA23-BCT-043<br>
+        Served by container: <code>{{ pod }}</code>
+    </div>
+    {% if error %}<p class="error" id="error">{{ error }}</p>{% endif %}
+    <form class="add" method="POST" action="/add">
+        <input type="text" id="name" name="name" placeholder="Student name" required>
+        <input type="text" id="registration" name="registration" placeholder="Registration no." required>
+        <button type="submit" id="add-btn">Add</button>
+    </form>
+
+    <table id="students">
+        <tr><th>ID</th><th>Name</th><th>Registration No.</th><th>Created</th><th></th></tr>
+        {% for s in students %}
+        <tr data-reg="{{ s[2] }}">
+            <td>{{ s[0] }}</td>
+            <td>{{ s[1] }}</td>
+            <td>{{ s[2] }}</td>
+            <td>{{ s[3] }}</td>
+            <td>
+                <form method="POST" action="/delete/{{ s[0] }}">
+                    <button class="del" type="submit" data-reg="{{ s[2] }}">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No records yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+</body>
+</html>
