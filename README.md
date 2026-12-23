@@ -12,3 +12,5 @@ declarative pipeline running on AWS EC2, triggered automatically by a GitHub web
 
 Pipeline output: `reports/report.xml` (JUnit XML) published with the JUnit plugin,
 archived as a build artifact and attached to the notification e-mail.
+
+_Webhook test: first automatic pipeline run triggered by a GitHub push._
