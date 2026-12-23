@@ -103,7 +103,7 @@ print(\\"Routes:\\", sorted(r.rule for r in app.app.url_map.iter_rules()))
                         # Web container: replaced on every build with the new image
                         docker rm -f ${WEB_CONTAINER} 2>/dev/null || true
                         docker run -d --name ${WEB_CONTAINER} --network ${NETWORK} \
-                            --restart unless-stopped -p ${APP_PORT}:5000 \
+                            --restart unless-stopped -p 127.0.0.1:${APP_PORT}:5000 \
                             -e DB_HOST=${DB_CONTAINER} -e DB_NAME=${DB_NAME} -e DB_USER -e DB_PASSWORD \
                             ${APP_IMAGE}:latest
                         for i in $(seq 1 30); do

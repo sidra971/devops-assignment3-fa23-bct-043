@@ -1,0 +1,78 @@
+# Jenkins Configuration as Code (JCasC) - DevOps Assignment 03
+# Secrets are resolved from files in $SECRETS (/var/lib/jenkins/casc_secrets), never stored here.
+jenkins:
+  systemMessage: "DevOps Assignment 03 - Jenkins on AWS EC2 (FA23-BCT-043)"
+  numExecutors: 1
+  nodeMonitors:            # small 8 GB EBS volume / 458 MB tmpfs: realistic thresholds
+    - diskSpace:
+        freeSpaceThreshold: "600MiB"
+    - tmpSpace:
+        freeSpaceThreshold: "100MiB"
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          name: "Syeda Sidra Abbas (admin)"
+          password: "${admin_password}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: "NOTIFY_TO"
+            value: "fa23-bct-043@a3-mailpit.local"
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "a3-mysql-app"
+              description: "MySQL application user for the a3-mysql container"
+              username: "appuser"
+              password: "${mysql_app_password}"
+          - string:
+              scope: GLOBAL
+              id: "a3-mysql-root"
+              description: "MySQL root password for the a3-mysql container"
+              secret: "${mysql_root_password}"
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+    adminAddress: "Jenkins A3 <jenkins-a3@a3-mailpit.local>"
+  mailer:
+    smtpHost: "127.0.0.1"
+    smtpPort: "1025"
+    charset: "UTF-8"
+  email-ext:
+    mailAccount:
+      smtpHost: "127.0.0.1"
+      smtpPort: "1025"
+    defaultContentType: "text/html"
+    charset: "UTF-8"
+  githubpluginconfig:
+    hookUrl: "http://localhost:8080/github-webhook/"
+jobs:
+  - script: >
+      pipelineJob('devops-assignment3-pipeline') {
+        description('Assignment 03 CI/CD pipeline - fetched from GitHub, triggered by GitHub push webhook')
+        properties {
+          githubProjectUrl('https://github.com/sidra971/devops-assignment3-fa23-bct-043/')
+          pipelineTriggers { triggers { githubPush() } }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('https://github.com/sidra971/devops-assignment3-fa23-bct-043.git') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }
